@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Processor Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        pre { background: #f4f4f4; padding: 10px; border: 1px solid #ddd; overflow-x: auto; }
+        canvas { border: 1px solid #000; margin: 10px 0; }
+        .image-container { display: flex; flex-wrap: wrap; }
+        .image-container img { max-width: 300px; margin: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Image Processor Showcase</h1>
+    <p>This HTML demonstrates the image processing functionality from the Python code.</p>
+
+    <h2>Python Code</h2>
+    <pre id="code"></pre>
+
+    <h2>Sample Images</h2>
+    <div class="image-container" id="images"></div>
+
+    <h2>Demo</h2>
+    <input type="file" id="imageInput" accept="image/*">
+    <button onclick="processImage()">Process Image (Grayscale)</button>
+
+    <div>
+        <h3>Original</h3>
+        <canvas id="originalCanvas"></canvas>
+    </div>
+
+    <div>
+        <h3>Processed</h3>
+        <canvas id="processedCanvas"></canvas>
+    </div>
+
+    <script>
+        fetch('image_processor.py')
+        .then(response => response.text())
+        .then(text => document.getElementById('code').textContent = text);
+
+        const imagesDiv = document.getElementById('images');
+        const imageFiles = ['sample_images/20180326-DJI_0059.jpg', 'sample_images/tablemountain.jpg'];
+
+        imageFiles.forEach(file => {
+            const img = document.createElement('img');
+            img.src = file;
+            img.onclick = () => loadImage(file);
+            imagesDiv.appendChild(img);
+        });
+
+        function loadImage(src) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.getElementById('originalCanvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+            };
+            img.src = src;
+        }
+
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    loadImage(event.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function processImage() {
+            const originalCanvas = document.getElementById('originalCanvas');
+            const processedCanvas = document.getElementById('processedCanvas');
+            const ctx = originalCanvas.getContext('2d');
+
+            if (originalCanvas.width === 0) {
+                alert('Load an image first.');
+                return;
+            }
+
+            processedCanvas.width = originalCanvas.width;
+            processedCanvas.height = originalCanvas.height;
+            const processedCtx = processedCanvas.getContext('2d');
+
+            const imageData = ctx.getImageData(0, 0, originalCanvas.width, originalCanvas.height);
+            const data = imageData.data;
+
+            for (let i = 0; i < data.length; i += 4) {
+                const gray = (data[i] + data[i + 1] + data[i + 2]) / 3;
+                data[i] = gray;
+                data[i + 1] = gray;
+                data[i + 2] = gray;
+            }
+
+            processedCtx.putImageData(imageData, 0, 0);
+        }
+    </script>
+</body>
+</html>

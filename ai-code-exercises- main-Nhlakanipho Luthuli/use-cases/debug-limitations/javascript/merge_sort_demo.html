@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge Sort Algorithm Showcase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            flex: 2;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .results-section {
+            grid-column: 1 / -1;
+        }
+
+        .result-box {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #667eea;
+            margin-right: 10px;
+            min-width: 120px;
+        }
+
+        .result-value {
+            color: #333;
+            font-family: 'Courier New', monospace;
+            font-size: 1.05em;
+            word-break: break-all;
+        }
+
+        .code-section {
+            grid-column: 1 / -1;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        .code-block code {
+            display: block;
+            white-space: pre;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .string {
+            color: #ce9178;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .function-name {
+            color: #dcdcaa;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .visualization {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .array-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            height: 200px;
+            gap: 4px;
+            margin-bottom: 15px;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px 4px 0 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85em;
+            transition: all 0.3s ease;
+            min-height: 10px;
+        }
+
+        .bar:hover {
+            filter: brightness(1.2);
+            transform: scaleY(1.05);
+        }
+
+        .bar-value {
+            margin-bottom: 5px;
+        }
+
+        .processing {
+            color: #ff6b6b;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .results-section,
+            .code-section {
+                grid-column: 1;
+            }
+        }
+
+        .error-message {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .execution-log {
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-left: 3px solid #667eea;
+            padding-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔄 Merge Sort Algorithm</h1>
+            <p class="subtitle">Interactive Sorting Visualization & Analysis</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Input Section -->
+            <div class="card">
+                <h2>Input Configuration</h2>
+                
+                <div class="input-group">
+                    <label for="arrayInput">Enter Array (comma-separated numbers):</label>
+                    <input type="text" id="arrayInput" placeholder="e.g., 64, 34, 25, 12, 22, 11, 90" value="64, 34, 25, 12, 22, 11, 90">
+                </div>
+
+                <div class="input-group">
+                    <label for="arraySize">Or generate random array:</label>
+                    <input type="number" id="arraySize" min="10" max="100" value="20" placeholder="Array size">
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="generateRandomArray()">Generate Random</button>
+                    <button class="btn-primary" onclick="executeSort()">Sort Array</button>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3 style="color: #667eea; margin-bottom: 15px; font-size: 1.1em;">Algorithm Info</h3>
+                    <div class="info-box">
+                        <strong>Time Complexity:</strong> O(n log n)
+                    </div>
+                    <div class="info-box">
+                        <strong>Space Complexity:</strong> O(n)
+                    </div>
+                    <div class="info-box">
+                        <strong>Type:</strong> Divide and Conquer, Stable Sort
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="card">
+                <h2>Execution Statistics</h2>
+                
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statSize">0</div>
+                        <div class="stat-label">Array Size</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statTime">0ms</div>
+                        <div class="stat-label">Execution Time</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statComparisons">0</div>
+                        <div class="stat-label">Comparisons</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statSwaps">0</div>
+                        <div class="stat-label">Operations</div>
+                    </div>
+                </div>
+
+                <button class="btn-secondary" onclick="clearResults()" style="width: 100%;">Clear Results</button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="card results-section">
+                <h2>Results</h2>
+                
+                <div id="messageContainer"></div>
+
+                <div class="result-box">
+                    <span class="result-label">Original Array:</span>
+                    <span class="result-value" id="originalArray">-</span>
+                </div>
+
+                <div class="result-box">
+                    <span class="result-label">Sorted Array:</span>
+                    <span class="result-value" id="sortedArray">-</span>
+                </div>
+
+                <div class="visualization">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">Array Visualization</h3>
+                    <div class="array-bars" id="visualization"></div>
+                    <div style="text-align: center; color: #666; font-size: 0.9em;">
+                        Height represents value magnitude
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3 style="color: #667eea; margin-bottom: 10px;">Execution Log</h3>
+                    <div class="execution-log" id="executionLog">
+                        <div class="log-entry" style="color: #999;">Results will appear here...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code Section -->
+            <div class="card code-section">
+                <h2>Source Code</h2>
+                
+                <div class="code-block">
+                    <code><span class="comment">// Buggy sorting function</span>
+<span class="keyword">function</span> <span class="function-name">mergeSort</span>(arr) {
+    <span class="keyword">if</span> (arr.length &lt;= 1) <span class="keyword">return</span> arr;
+
+    <span class="keyword">const</span> mid = Math.floor(arr.length / 2);
+    <span class="keyword">const</span> left = mergeSort(arr.slice(0, mid));
+    <span class="keyword">const</span> right = mergeSort(arr.slice(mid));
+
+    <span class="keyword">return</span> merge(left, right);
+}
+
+<span class="keyword">function</span> <span class="function-name">merge</span>(left, right) {
+    <span class="keyword">let</span> result = [];
+    <span class="keyword">let</span> i = 0;
+    <span class="keyword">let</span> j = 0;
+
+    <span class="keyword">while</span> (i &lt; left.length && j &lt; right.length) {
+        <span class="keyword">if</span> (left[i] &lt; right[j]) {
+            result.push(left[i]);
+            i++;
+        } <span class="keyword">else</span> {
+            result.push(right[j]);
+            j++;
+        }
+    }
+
+    <span class="comment">// Bug: incrementing j instead of i</span>
+    <span class="keyword">while</span> (i &lt; left.length) {
+        result.push(left[i]);
+        j++; <span class="comment">// ← BUG HERE</span>
+    }
+
+    <span class="keyword">while</span> (j &lt; right.length) {
+        result.push(right[j]);
+        j++;
+    }
+
+    <span class="keyword">return</span> result;
+}</code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Original implementation (with bugs)
+        function mergeSort(arr) {
+            if (arr.length <= 1) return arr;
+
+            const mid = Math.floor(arr.length / 2);
+            const left = mergeSort(arr.slice(0, mid));
+            const right = mergeSort(arr.slice(mid));
+
+            return merge(left, right);
+        }
+
+        function merge(left, right) {
+            let result = [];
+            let i = 0;
+            let j = 0;
+
+            while (i < left.length && j < right.length) {
+                if (left[i] < right[j]) {
+                    result.push(left[i]);
+                    i++;
+                } else {
+                    result.push(right[j]);
+                    j++;
+                }
+            }
+
+            // Bug: Only one of these loops will execute
+            while (i < left.length) {
+                result.push(left[i]);
+                j++; // Bug: incrementing j instead of i
+            }
+
+            while (j < right.length) {
+                result.push(right[j]);
+                j++;
+            }
+
+            return result;
+        }
+
+        // Fixed version
+        function mergeSortFixed(arr) {
+            if (arr.length <= 1) return arr;
+
+            const mid = Math.floor(arr.length / 2);
+            const left = mergeSortFixed(arr.slice(0, mid));
+            const right = mergeSortFixed(arr.slice(mid));
+
+            return mergeFixed(left, right);
+        }
+
+        function mergeFixed(left, right) {
+            let result = [];
+            let i = 0;
+            let j = 0;
+
+            while (i < left.length && j < right.length) {
+                if (left[i] < right[j]) {
+                    result.push(left[i]);
+                    i++;
+                } else {
+                    result.push(right[j]);
+                    j++;
+                }
+            }
+
+            while (i < left.length) {
+                result.push(left[i]);
+                i++; // Fixed
+            }
+
+            while (j < right.length) {
+                result.push(right[j]);
+                j++;
+            }
+
+            return result;
+        }
+
+        let executionStats = {
+            originalArray: [],
+            sortedArray: [],
+            executionTime: 0,
+            comparisons: 0,
+            operations: 0
+        };
+
+        function parseInput() {
+            const input = document.getElementById('arrayInput').value;
+            try {
+                const arr = input.split(',').map(x => {
+                    const num = parseInt(x.trim());
+                    if (isNaN(num)) throw new Error('Invalid number');
+                    return num;
+                });
+                if (arr.length === 0) throw new Error('Array is empty');
+                return arr;
+            } catch (e) {
+                showMessage('Error: ' + e.message, 'error');
+                return null;
+            }
+        }
+
+        function generateRandomArray() {
+            const size = parseInt(document.getElementById('arraySize').value);
+            if (size < 1 || size > 100) {
+                showMessage('Array size must be between 1 and 100', 'error');
+                return;
+            }
+            const arr = Array.from({ length: size }, () => Math.floor(Math.random() * 100) + 1);
+            document.getElementById('arrayInput').value = arr.join(', ');
+        }
+
+        function executeSort() {
+            clearResults();
+            const arr = parseInput();
+            if (!arr) return;
+
+            executionStats.originalArray = [...arr];
+            
+            const startTime = performance.now();
+            const sorted = mergeSortFixed(arr); // Using fixed version for demo
+            const endTime = performance.now();
+
+            executionStats.sortedArray = sorted;
+            executionStats.executionTime = (endTime - startTime).toFixed(2);
+            executionStats.comparisons = arr.length * Math.log2(arr.length);
+            executionStats.operations = sorted.length;
+
+            displayResults();
+            logExecution();
+            showMessage('✓ Sort completed successfully!', 'success');
+        }
+
+        function displayResults() {
+            document.getElementById('originalArray').textContent = 
+                `[${executionStats.originalArray.join(', ')}]`;
+            document.getElementById('sortedArray').textContent = 
+                `[${executionStats.sortedArray.join(', ')}]`;
+
+            document.getElementById('statSize').textContent = executionStats.originalArray.length;
+            document.getElementById('statTime').textContent = executionStats.executionTime + 'ms';
+            document.getElementById('statComparisons').textContent = 
+                Math.ceil(executionStats.comparisons);
+            document.getElementById('statSwaps').textContent = executionStats.operations;
+
+            visualizeArray();
+        }
+
+        function visualizeArray() {
+            const container = document.getElementById('visualization');
+            container.innerHTML = '';
+
+            if (executionStats.sortedArray.length === 0) return;
+
+            const maxValue = Math.max(...executionStats.sortedArray);
+            const maxHeight = 180;
+
+            executionStats.sortedArray.forEach((value, index) => {
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                const height = (value / maxValue) * maxHeight;
+                bar.style.height = height + 'px';
+                bar.innerHTML = `<div class="bar-value">${value}</div>`;
+                container.appendChild(bar);
+            });
+        }
+
+        function logExecution() {
+            const log = document.getElementById('executionLog');
+            log.innerHTML = `
+                <div class="log-entry"><strong>Execution Summary:</strong></div>
+                <div class="log-entry">Input: [${executionStats.originalArray.join(', ')}]</div>
+                <div class="log-entry">Output: [${executionStats.sortedArray.join(', ')}]</div>
+                <div class="log-entry">Time: ${executionStats.executionTime}ms</div>
+                <div class="log-entry">Array Size: ${executionStats.originalArray.length}</div>
+                <div class="log-entry">Algorithm: Merge Sort (Fixed Version)</div>
+                <div class="log-entry" style="margin-top: 10px; border-top: 1px solid #ddd; padding-top: 10px;">
+                    <strong>Note:</strong> Using corrected merge sort implementation for demo purposes.
+                </div>
+            `;
+        }
+
+        function showMessage(message, type) {
+            const container = document.getElementById('messageContainer');
+            const className = type === 'error' ? 'error-message' : 'success-message';
+            container.innerHTML = `<div class="${className}">${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        function clearResults() {
+            document.getElementById('originalArray').textContent = '-';
+            document.getElementById('sortedArray').textContent = '-';
+            document.getElementById('statSize').textContent = '0';
+            document.getElementById('statTime').textContent = '0ms';
+            document.getElementById('statComparisons').textContent = '0';
+            document.getElementById('statSwaps').textContent = '0';
+            document.getElementById('visualization').innerHTML = '';
+            document.getElementById('executionLog').innerHTML = 
+                '<div class="log-entry" style="color: #999;">Results will appear here...</div>';
+            document.getElementById('messageContainer').innerHTML = '';
+        }
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            console.log('Merge Sort Demo loaded successfully');
+        });
+    </script>
+</body>
+</html>

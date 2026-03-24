@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Report Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        pre { background: #f4f4f4; padding: 10px; border: 1px solid #ddd; overflow-x: auto; max-height: 300px; overflow-y: auto; }
+        .form-group { margin-bottom: 10px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea, button { padding: 8px; margin: 5px 0; }
+        button { background: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background: #45a049; }
+        .results { margin-top: 20px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h1>Sales Report Showcase</h1>
+    <p>This HTML demonstrates the sales report functionality from the Python code.</p>
+
+    <h2>Python Code</h2>
+    <pre id="code"></pre>
+
+    <h2>Demo</h2>
+    <div class="form-group">
+        <label for="salesData">Sales Data (JSON format):</label>
+        <textarea id="salesData" rows="10">[{"date":"2023-01-01","amount":100,"product":"A","customer":"X"},{"date":"2023-01-02","amount":200,"product":"B","customer":"Y"},{"date":"2023-01-03","amount":150,"product":"A","customer":"X"}]</textarea>
+    </div>
+    <div class="form-group">
+        <label for="reportType">Report Type:</label>
+        <select id="reportType">
+            <option value="summary">Summary</option>
+            <option value="detailed">Detailed</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="startDate">Start Date:</label>
+        <input type="date" id="startDate">
+    </div>
+    <div class="form-group">
+        <label for="endDate">End Date:</label>
+        <input type="date" id="endDate">
+    </div>
+    <div class="form-group">
+        <label for="grouping">Grouping:</label>
+        <select id="grouping">
+            <option value="">None</option>
+            <option value="product">Product</option>
+            <option value="customer">Customer</option>
+        </select>
+    </div>
+    <button onclick="generateReport()">Generate Report</button>
+
+    <div class="results" id="results"></div>
+
+    <script>
+        fetch('sales_report.py')
+        .then(response => response.text())
+        .then(text => document.getElementById('code').textContent = text);
+
+        function generateSalesReport(salesData, reportType, dateRange, grouping) {
+            // Filter by date
+            let filteredData = salesData;
+            if (dateRange.start && dateRange.end) {
+                const start = new Date(dateRange.start);
+                const end = new Date(dateRange.end);
+                filteredData = salesData.filter(sale => {
+                    const saleDate = new Date(sale.date);
+                    return saleDate >= start && saleDate <= end;
+                });
+            }
+
+            if (filteredData.length === 0) {
+                return { message: "No data matches the criteria", summary: {} };
+            }
+
+            // Calculate summary
+            const totalSales = filteredData.reduce((sum, sale) => sum + sale.amount, 0);
+            const avgSale = totalSales / filteredData.length;
+            const maxSale = filteredData.reduce((max, sale) => sale.amount > max.amount ? sale : max);
+            const minSale = filteredData.reduce((min, sale) => sale.amount < min.amount ? sale : min);
+
+            const report = {
+                reportType,
+                summary: {
+                    totalSales,
+                    transactionCount: filteredData.length,
+                    averageSale: avgSale,
+                    maxSale,
+                    minSale
+                }
+            };
+
+            // Grouping
+            if (grouping) {
+                const groups = {};
+                filteredData.forEach(sale => {
+                    const key = sale[grouping] || 'Unknown';
+                    if (!groups[key]) {
+                        groups[key] = { count: 0, total: 0, items: [] };
+                    }
+                    groups[key].count++;
+                    groups[key].total += sale.amount;
+                    groups[key].items.push(sale);
+                });
+                Object.keys(groups).forEach(key => {
+                    groups[key].average = groups[key].total / groups[key].count;
+                    groups[key].percentage = (groups[key].total / totalSales) * 100;
+                });
+                report.grouping = { by: grouping, groups };
+            }
+
+            // Detailed
+            if (reportType === 'detailed') {
+                report.transactions = filteredData.map(sale => ({ ...sale }));
+            }
+
+            return report;
+        }
+
+        function generateReport() {
+            const salesDataText = document.getElementById('salesData').value;
+            const reportType = document.getElementById('reportType').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const grouping = document.getElementById('grouping').value;
+
+            let salesData;
+            try {
+                salesData = JSON.parse(salesDataText);
+            } catch (e) {
+                alert('Invalid JSON for sales data');
+                return;
+            }
+
+            const dateRange = { start: startDate, end: endDate };
+            const report = generateSalesReport(salesData, reportType, dateRange, grouping);
+
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '';
+
+            if (report.message) {
+                resultsDiv.innerHTML = `<p>${report.message}</p>`;
+                return;
+            }
+
+            // Summary
+            resultsDiv.innerHTML += '<h3>Summary</h3>';
+            resultsDiv.innerHTML += `<p>Total Sales: $${report.summary.totalSales.toFixed(2)}</p>`;
+            resultsDiv.innerHTML += `<p>Transactions: ${report.summary.transactionCount}</p>`;
+            resultsDiv.innerHTML += `<p>Average Sale: $${report.summary.averageSale.toFixed(2)}</p>`;
+            resultsDiv.innerHTML += `<p>Max Sale: $${report.summary.maxSale.amount} on ${report.summary.maxSale.date}</p>`;
+            resultsDiv.innerHTML += `<p>Min Sale: $${report.summary.minSale.amount} on ${report.summary.minSale.date}</p>`;
+
+            // Grouping
+            if (report.grouping) {
+                resultsDiv.innerHTML += `<h3>Grouping by ${report.grouping.by}</h3>`;
+                let table = '<table><tr><th>Group</th><th>Count</th><th>Total</th><th>Average</th><th>Percentage</th></tr>';
+                Object.keys(report.grouping.groups).forEach(key => {
+                    const g = report.grouping.groups[key];
+                    table += `<tr><td>${key}</td><td>${g.count}</td><td>$${g.total.toFixed(2)}</td><td>$${g.average.toFixed(2)}</td><td>${g.percentage.toFixed(2)}%</td></tr>`;
+                });
+                table += '</table>';
+                resultsDiv.innerHTML += table;
+            }
+
+            // Detailed
+            if (report.transactions) {
+                resultsDiv.innerHTML += '<h3>Transactions</h3>';
+                let table = '<table><tr><th>Date</th><th>Amount</th><th>Product</th><th>Customer</th></tr>';
+                report.transactions.forEach(t => {
+                    table += `<tr><td>${t.date}</td><td>$${t.amount}</td><td>${t.product}</td><td>${t.customer}</td></tr>`;
+                });
+                table += '</table>';
+                resultsDiv.innerHTML += table;
+            }
+        }
+    </script>
+</body>
+</html>

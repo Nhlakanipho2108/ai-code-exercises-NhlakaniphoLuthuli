@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #333; }
+        .task-form { margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px; background: #f9f9f9; }
+        .form-group { margin-bottom: 10px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        textarea { height: 60px; resize: vertical; }
+        button { background: #4CAF50; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; margin-right: 5px; }
+        button:hover { background: #45a049; }
+        .delete-btn { background: #f44336; }
+        .delete-btn:hover { background: #da190b; }
+        .task-list { list-style: none; padding: 0; }
+        .task-item { border: 1px solid #ddd; border-radius: 5px; padding: 10px; margin-bottom: 10px; background: white; }
+        .task-item.completed { background: #e8f5e8; }
+        .task-title { font-weight: bold; }
+        pre { background: #f4f4f4; padding: 10px; border: 1px solid #ddd; overflow-x: auto; max-height: 300px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Task Manager Showcase</h1>
+        <p>This HTML file demonstrates task management functionality inspired by the Python code in the task-manager project. It provides a standalone, functional demo that works in the browser without requiring the Python backend.</p>
+
+        <h2>Python Code Overview</h2>
+        <p>The original Python code implements a task manager with models, storage, and CLI functionality.</p>
+        <details>
+            <summary>View Python Code (app.py)</summary>
+            <pre id="python-code"></pre>
+        </details>
+
+        <h2>Functional Demo</h2>
+        <div class="task-form">
+            <div class="form-group">
+                <label for="title">Task Title:</label>
+                <input type="text" id="title" required>
+            </div>
+            <div class="form-group">
+                <label for="description">Description:</label>
+                <textarea id="description"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="priority">Priority:</label>
+                <select id="priority">
+                    <option value="1">Low</option>
+                    <option value="2" selected>Medium</option>
+                    <option value="3">High</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="dueDate">Due Date:</label>
+                <input type="date" id="dueDate">
+            </div>
+            <button onclick="addTask()">Add Task</button>
+        </div>
+
+        <h3>Task List</h3>
+        <ul class="task-list" id="taskList"></ul>
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+        // Load and display Python code
+        fetch('app.py')
+            .then(response => response.text())
+            .then(text => {
+                document.getElementById('python-code').textContent = text;
+            })
+            .catch(err => {
+                document.getElementById('python-code').textContent = 'Error loading Python code. Make sure app.py is in the same directory.';
+            });
+
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                li.className = 'task-item' + (task.completed ? ' completed' : '');
+                li.innerHTML = `
+                    <div class="task-title">${task.title}</div>
+                    <div>${task.description || ''}</div>
+                    <div>Priority: ${['Low', 'Medium', 'High'][task.priority - 1]}</div>
+                    <div>Due: ${task.dueDate || 'No due date'}</div>
+                    <div>Status: ${task.completed ? 'Completed' : 'Pending'}</div>
+                    <button onclick="toggleTask(${index})">${task.completed ? 'Mark Pending' : 'Mark Complete'}</button>
+                    <button class="delete-btn" onclick="deleteTask(${index})">Delete</button>
+                `;
+                taskList.appendChild(li);
+            });
+        }
+
+        function addTask() {
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            const priority = parseInt(document.getElementById('priority').value);
+            const dueDate = document.getElementById('dueDate').value;
+
+            if (!title) return;
+
+            const task = {
+                title,
+                description,
+                priority,
+                dueDate,
+                completed: false
+            };
+
+            tasks.push(task);
+            saveTasks();
+            renderTasks();
+
+            // Clear form
+            document.getElementById('title').value = '';
+            document.getElementById('description').value = '';
+            document.getElementById('dueDate').value = '';
+        }
+
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            renderTasks();
+        }
+
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            saveTasks();
+            renderTasks();
+        }
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        // Initial render
+        renderTasks();
+    </script>
+</body>
+</html>

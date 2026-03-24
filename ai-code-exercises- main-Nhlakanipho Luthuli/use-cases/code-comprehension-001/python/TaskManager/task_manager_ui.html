@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskManager UI (Standalone)</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f6fb; margin:0; padding:0; color:#202030; }
+    .container { width:min(100%, 1000px); margin:0 auto; padding:20px; }
+    h1 { margin-top:0; }
+    .card { background:white; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.08); margin-bottom:20px; padding:16px; }
+    .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); align-items:end; }
+    label { font-size:0.92rem; display:block; margin-bottom:5px; font-weight:600; }
+    input, select, textarea { width:100%; border:1px solid #ccd0d8; border-radius:6px; padding:8px; font-size:0.95rem; }
+    textarea { resize:vertical; }
+    button { background:#0366d6; color:white; border:none; border-radius:6px; padding:10px 14px; cursor:pointer; font-weight:700; }
+    button:hover { background:#024fa1; }
+    .danger { background:#dc3545; }
+    .danger:hover { background:#b32434; }
+    .task { border:1px solid #dde1ea; border-radius:8px; padding:12px; margin-bottom:10px; }
+    .task-header { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+    .task-title { font-size:1.05rem; font-weight:700; margin:0; }
+    .badge { padding:3px 8px; border-radius:999px; font-size:.78rem; font-weight:700; text-transform:uppercase; }
+    .status-todo { background:#e8f1ff; color:#0f5bb7; }
+    .status-in_progress { background:#fff4e5; color:#b06500; }
+    .status-review { background:#f3e8ff; color:#6c3aaf; }
+    .status-done { background:#e8ffec; color:#1a7f2f; }
+    .actions { margin-top:8px; display:flex; flex-wrap:wrap; gap:5px; }
+    .small { font-size:.85rem; color:#5b6276; }
+    .stats { display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; }
+    .stat-box { padding:8px 10px; border-radius:8px; background:#f0f4fb; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>TaskManager UI (Standalone)</h1>
+    <div class="card" id="task-form-card">
+      <h2>Create/Edit Task</h2>
+      <div class="grid">
+        <div>
+          <label for="title">Title</label>
+          <input id="title" placeholder="Task title" />
+        </div>
+        <div>
+          <label for="priority">Priority</label>
+          <select id="priority">
+            <option value="1">1 - LOW</option>
+            <option value="2" selected>2 - MEDIUM</option>
+            <option value="3">3 - HIGH</option>
+            <option value="4">4 - URGENT</option>
+          </select>
+        </div>
+        <div>
+          <label for="status">Status</label>
+          <select id="status">
+            <option value="todo">todo</option>
+            <option value="in_progress">in_progress</option>
+            <option value="review">review</option>
+            <option value="done">done</option>
+          </select>
+        </div>
+        <div>
+          <label for="due">Due date</label>
+          <input id="due" type="date" />
+        </div>
+        <div style="grid-column:1 / -1;">
+          <label for="description">Description</label>
+          <textarea id="description" rows="2" placeholder="Task description"></textarea>
+        </div>
+        <div style="grid-column:1 / -1;">
+          <label for="tags">Tags (comma-separated)</label>
+          <input id="tags" placeholder="e.g. urgent,backend" />
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px;">
+        <button id="save-btn">Add Task</button>
+        <button id="clear-btn" class="danger" type="button">Clear Fields</button>
+      </div>
+      <div class="small" id="feedback"></div>
+    </div>
+
+    <div class="card" id="filter-card">
+      <h2>Filters & Search</h2>
+      <div class="grid">
+        <div>
+          <label for="filter-status">Status</label>
+          <select id="filter-status"><option value="all">All</option><option value="todo">todo</option><option value="in_progress">in_progress</option><option value="review">review</option><option value="done">done</option></select>
+        </div>
+        <div>
+          <label for="filter-priority">Priority</label>
+          <select id="filter-priority"><option value="all">All</option><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option><option value="4">Urgent</option></select>
+        </div>
+        <div>
+          <label for="search-text">Search</label>
+          <input id="search-text" placeholder="title/description/tags" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Statistics</h2>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="card">
+      <h2>Tasks</h2>
+      <div id="task-list"></div>
+      <p id="empty-note" class="small" style="display:none;">No tasks. Add one using the form above.</p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'standalone_TaskManager_tasks_v1';
+    const defaultTasks = [];
+
+    const state = {
+      tasks: [],
+      editingId: null,
+      filters: { status:'all', priority:'all', search:'' }
+    };
+
+    const dom = {
+      title: document.getElementById('title'),
+      description: document.getElementById('description'),
+      priority: document.getElementById('priority'),
+      status: document.getElementById('status'),
+      due: document.getElementById('due'),
+      tags: document.getElementById('tags'),
+      saveBtn: document.getElementById('save-btn'),
+      clearBtn: document.getElementById('clear-btn'),
+      feedback: document.getElementById('feedback'),
+      taskList: document.getElementById('task-list'),
+      emptyNote: document.getElementById('empty-note'),
+      filterStatus: document.getElementById('filter-status'),
+      filterPriority: document.getElementById('filter-priority'),
+      searchText: document.getElementById('search-text'),
+      stats: document.getElementById('stats')
+    };
+
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state.tasks = raw ? JSON.parse(raw) : defaultTasks;
+      } catch (e) {
+        console.error('Load error', e);
+        state.tasks = defaultTasks;
+      }
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+    }
+
+    function createTaskObj({ title, description, priority, status, due, tags }) {
+      return {
+        id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        title: title.trim(),
+        description: description.trim(),
+        priority: Number(priority),
+        status,
+        due: due || '',
+        tags: tags.split(',').map(t=>t.trim()).filter(Boolean),
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function resetForm() {
+      state.editingId = null;
+      dom.title.value='';
+      dom.description.value='';
+      dom.priority.value='2';
+      dom.status.value='todo';
+      dom.due.value='';
+      dom.tags.value='';
+      dom.saveBtn.textContent='Add Task';
+      dom.feedback.textContent='';
+    }
+
+    function validate() {
+      if (!dom.title.value.trim()) return 'Title is required.';
+      if (!dom.description.value.trim()) return 'Description is required.';
+      return '';
+    }
+
+    function buildStatBox(label, value) {
+      return `<div class='stat-box'><strong>${label}</strong><br>${value}</div>`;
+    }
+
+    function renderStats() {
+      const total = state.tasks.length;
+      const byStatus = { todo:0, in_progress:0, review:0, done:0 };
+      const byPriority = {1:0,2:0,3:0,4:0};
+      state.tasks.forEach(t => { byStatus[t.status] = (byStatus[t.status]||0)+1; byPriority[t.priority] = (byPriority[t.priority]||0)+1; });
+      dom.stats.innerHTML = 
+        buildStatBox('Total tasks', total) +
+        buildStatBox('Todo', byStatus.todo) +
+        buildStatBox('In progress', byStatus.in_progress) +
+        buildStatBox('Review', byStatus.review) +
+        buildStatBox('Done', byStatus.done) +
+        buildStatBox('Urgent', byPriority[4]) +
+        buildStatBox('High', byPriority[3]);
+    }
+
+    function applyFilters(items) {
+      const { status, priority, search } = state.filters;
+      let result = items;
+      if (status !== 'all') result = result.filter(task => task.status === status);
+      if (priority !== 'all') result = result.filter(task => String(task.priority) === priority);
+      if (search) {
+        const q = search.toLowerCase();
+        result = result.filter(task =>
+          task.title.toLowerCase().includes(q) ||
+          task.description.toLowerCase().includes(q) ||
+          task.tags.some(tag => tag.toLowerCase().includes(q))
+        );
+      }
+      return result;
+    }
+
+    function formatDate(d) {
+      if (!d) return 'No due date';
+      const date = new Date(d);
+      return isNaN(date) ? 'Invalid date' : date.toLocaleDateString();
+    }
+
+    function renderTasks() {
+      const displayTasks = applyFilters(state.tasks);
+      if (!displayTasks.length) {
+        dom.taskList.innerHTML = '';
+        dom.emptyNote.style.display = 'block';
+        renderStats();
+        return;
+      }
+      dom.emptyNote.style.display='none';
+      dom.taskList.innerHTML = displayTasks.map(task => {
+        const badgeClass = `badge status-${task.status}`;
+        const tags = task.tags.length ? task.tags.map(t=>`<span class='small'>#${t}</span>`).join(' ') : '<span class="small">no tags</span>';
+        return `
+          <div class='task'>
+            <div class='task-header'>
+              <h3 class='task-title'>${escapeHtml(task.title)}</h3>
+              <span class='badge ${badgeClass}'>${task.status.replace('_',' ')}</span>
+            </div>
+            <p class='small'>${escapeHtml(task.description)}</p>
+            <p class='small'>Priority: ${task.priority} | Due: ${formatDate(task.due)} | ${tags}</p>
+            <div class='actions'>
+              <button onclick='editTask("${task.id}")'>Edit</button>
+              <button onclick='deleteTask("${task.id}")' class='danger'>Delete</button>
+              <button onclick='cycleStatus("${task.id}")'>Advance Status</button>
+              <button onclick='toggleDone("${task.id}")'>Toggle Done</button>
+            </div>
+          </div>`;
+      }).join('');
+      renderStats();
+    }
+
+    function escapeHtml(text) {
+      const map = { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#039;' };
+      return String(text).replace(/[&<>"']/g, m => map[m]);
+    }
+
+    function setFeedback(msg, isError=false) {
+      dom.feedback.textContent = msg;
+      dom.feedback.style.color = isError ? '#a12a2a' : '#1d702d';
+    }
+
+    function saveOrUpdateTask() {
+      const err = validate();
+      if (err) { setFeedback(err, true); return; }
+
+      const payload = {
+        title: dom.title.value,
+        description: dom.description.value,
+        priority: dom.priority.value,
+        status: dom.status.value,
+        due: dom.due.value,
+        tags: dom.tags.value
+      };
+
+      if (state.editingId) {
+        const idx = state.tasks.findIndex(t => t.id === state.editingId);
+        if (idx >= 0) {
+          state.tasks[idx] = { ...state.tasks[idx], ...payload, priority: Number(payload.priority), tags: payload.tags.split(',').map(t=>t.trim()).filter(Boolean) };
+          setFeedback('Task updated successfully.');
+        }
+      } else {
+        state.tasks.push(createTaskObj(payload));
+        setFeedback('Task added successfully.');
+      }
+
+      saveTasks();
+      resetForm();
+      renderTasks();
+    }
+
+    function editTask(id) {
+      const task = state.tasks.find(t=>t.id===id);
+      if (!task) return;
+      state.editingId = id;
+      dom.title.value = task.title;
+      dom.description.value = task.description;
+      dom.priority.value = task.priority;
+      dom.status.value = task.status;
+      dom.due.value = task.due;
+      dom.tags.value = task.tags.join(', ');
+      dom.saveBtn.textContent = 'Update Task';
+      setFeedback('Editing task, click Update Task to save.');
+    }
+
+    function deleteTask(id) {
+      if (!confirm('Delete this task?')) return;
+      state.tasks = state.tasks.filter(t=>t.id!==id);
+      saveTasks();
+      renderTasks();
+      setFeedback('Task deleted.');
+    }
+
+    function cycleStatus(id) {
+      const order=['todo','in_progress','review','done'];
+      const idx = order.indexOf((state.tasks.find(t=>t.id===id)||{}).status);
+      if (idx === -1) return;
+      state.tasks = state.tasks.map(t => t.id===id ? { ...t, status: order[(idx+1)%order.length] } : t);
+      saveTasks();
+      renderTasks();
+      setFeedback('Status advanced.');
+    }
+
+    function toggleDone(id) {
+      state.tasks = state.tasks.map(t => t.id===id ? { ...t, status: t.status==='done'?'todo':'done' } : t);
+      saveTasks();
+      renderTasks();
+      setFeedback('Done toggled.');
+    }
+
+    function attachEvents() {
+      dom.saveBtn.addEventListener('click', saveOrUpdateTask);
+      dom.clearBtn.addEventListener('click', resetForm);
+      dom.filterStatus.addEventListener('change', e => { state.filters.status=e.target.value; renderTasks(); });
+      dom.filterPriority.addEventListener('change', e => { state.filters.priority=e.target.value; renderTasks(); });
+      dom.searchText.addEventListener('input', e => { state.filters.search=e.target.value.trim(); renderTasks(); });
+    }
+
+    function init() {
+      loadTasks();
+      attachEvents();
+      resetForm();
+      renderTasks();
+    }
+
+    window.editTask = editTask;
+    window.deleteTask = deleteTask;
+    window.cycleStatus = cycleStatus;
+    window.toggleDone = toggleDone;
+
+    init();
+  </script>
+</body>
+</html>

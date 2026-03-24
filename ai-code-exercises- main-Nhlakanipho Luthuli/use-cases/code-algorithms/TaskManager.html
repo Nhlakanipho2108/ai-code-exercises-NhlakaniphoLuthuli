@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager - Project Showcase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .statistics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-box .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a52;
+        }
+
+        .btn-small {
+            flex: none;
+            padding: 8px 12px;
+            font-size: 0.9em;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .filter-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .task-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .task-item {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: 15px;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .task-item:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+
+        .task-item.priority-low {
+            border-left-color: #95e1d3;
+        }
+
+        .task-item.priority-medium {
+            border-left-color: #f8a626;
+        }
+
+        .task-item.priority-high {
+            border-left-color: #ff6b6b;
+        }
+
+        .task-item.priority-urgent {
+            border-left-color: #d63031;
+            background: #ffe0e0;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+
+        .task-badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .badge-status {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-status.done {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .badge-status.review {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .badge-status.in-progress {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .badge-priority {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+
+        .badge-tag {
+            background: #eceff1;
+            color: #455a64;
+        }
+
+        .task-description {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9em;
+            color: #999;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .task-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .statistics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .filters {
+                overflow-x: auto;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            float: right;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.3s;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .overdue {
+            color: #d63031;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page Header Section -->
+        <div class="header">
+            <h1>📋 Task Manager</h1>
+            <p>Showcase Project - Fully Functional Client-Side Task Management</p>
+        </div>
+
+        <!-- Dashboard Statistics Section -->
+        <div class="card">
+            <h2>Dashboard</h2>
+            <div class="statistics">
+                <div class="stat-box">
+                    <div class="number" id="totalTasks">0</div>
+                    <div class="label">Total Tasks</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="completedTasks">0</div>
+                    <div class="label">Completed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="inProgressTasks">0</div>
+                    <div class="label">In Progress</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="overdueTasks">0</div>
+                    <div class="label">Overdue</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area - Two Column Layout -->
+        <div class="main-content">
+            <!-- Task Creation Form Section -->
+            <div class="card">
+                <h2>Create New Task</h2>
+                <div id="successMessage" class="success-message">Task created successfully!</div>
+                <form id="createTaskForm">
+                    <div class="form-group">
+                        <label for="taskTitle">Task Title *</label>
+                        <input type="text" id="taskTitle" name="title" required placeholder="Enter task title">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskDescription">Description</label>
+                        <textarea id="taskDescription" name="description" placeholder="Enter task description"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority" name="priority">
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM" selected>Medium</option>
+                            <option value="HIGH">High</option>
+                            <option value="URGENT">Urgent</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskDueDate">Due Date</label>
+                        <input type="date" id="taskDueDate" name="dueDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskTags">Tags (comma-separated)</label>
+                        <input type="text" id="taskTags" name="tags" placeholder="e.g., bug, feature, documentation">
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn-primary">Add Task</button>
+                        <button type="reset" class="btn-secondary">Clear</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sample Tasks Information Section -->
+            <div class="card">
+                <h2>Sample Tasks</h2>
+                <button class="btn-primary" style="width: 100%; margin-bottom: 20px;" id="loadSampleBtn">Load Sample Tasks</button>
+                <p style="color: #666; font-size: 0.95em;">Load pre-created tasks to see the system in action. These include tasks with different priorities, statuses, and due dates.</p>
+                <br>
+                <p style="color: #999; font-size: 0.9em;">📌 Features demonstrated:</p>
+                <ul style="color: #666; margin-left: 20px; line-height: 1.8;">
+                    <li>Multiple priority levels (Low, Medium, High, Urgent)</li>
+                    <li>Task status tracking (Todo, In Progress, Review, Done)</li>
+                    <li>Due date management and overdue detection</li>
+                    <li>Tag-based organization</li>
+                    <li>Real-time statistics</li>
+                    <li>Filtering and sorting capabilities</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tasks Display Section with Filters -->
+        <div class="card">
+            <h2>Tasks</h2>
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">All Tasks</button>
+                <button class="filter-btn" data-filter="todo">To Do</button>
+                <button class="filter-btn" data-filter="in_progress">In Progress</button>
+                <button class="filter-btn" data-filter="review">Review</button>
+                <button class="filter-btn" data-filter="done">Done</button>
+                <button class="filter-btn" data-filter="overdue">Overdue</button>
+            </div>
+
+            <div id="taskContainer" class="task-list">
+                <div class="empty-state">
+                    <p>No tasks yet. Create one or load sample tasks to get started!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal Dialog -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeEditModal()">&times;</button>
+            <h2>Edit Task</h2>
+            <form id="editTaskForm">
+                <div class="form-group">
+                    <label for="editTaskTitle">Task Title *</label>
+                    <input type="text" id="editTaskTitle" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTaskDescription">Description</label>
+                    <textarea id="editTaskDescription"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTaskStatus">Status</label>
+                    <select id="editTaskStatus">
+                        <option value="todo">To Do</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="review">Review</option>
+                        <option value="done">Done</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTaskPriority">Priority</label>
+                    <select id="editTaskPriority">
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HIGH">High</option>
+                        <option value="URGENT">Urgent</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTaskDueDate">Due Date</label>
+                    <input type="date" id="editTaskDueDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="editTaskTags">Tags (comma-separated)</label>
+                    <input type="text" id="editTaskTags">
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                    <button type="button" class="btn-secondary" onclick="closeEditModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        class TaskManager {
+            /**
+             * Creates a new TaskManager instance.
+             * Initializes the task manager by loading existing tasks from localStorage,
+             * setting the default filter to 'all', and initializing the application.
+             * 
+             * @constructor
+             */
+            constructor() {
+                this.tasks = this.loadTasks();
+                this.currentFilter = 'all';
+                this.init();
+            }
+
+            /**
+             * Initializes the TaskManager application.
+             * Sets up event listeners for user interactions and renders the initial UI.
+             * This method is called automatically during construction.
+             */
+            init() {
+                this.setupEventListeners();
+                this.render();
+            }
+
+            /**
+             * Sets up all event listeners for user interactions.
+             * Attaches event handlers to forms, buttons, and filter controls.
+             * Handles form submissions, filter button clicks, and sample data loading.
+             */
+            setupEventListeners() {
+                document.getElementById('createTaskForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addTask();
+                });
+
+                document.getElementById('editTaskForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveEditedTask();
+                });
+
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.setFilter(e.target.dataset.filter);
+                    });
+                });
+
+                document.getElementById('loadSampleBtn').addEventListener('click', () => {
+                    this.loadSampleTasks();
+                });
+            }
+
+            /**
+             * Creates and adds a new task from the form input.
+             * Extracts form data, creates a task object with unique ID and metadata,
+             * saves it to the tasks array, persists to localStorage, and updates the UI.
+             * Shows a success message and clears the form after successful creation.
+             * 
+             * @throws {Error} If required form elements are not found in the DOM
+             */
+            addTask() {
+                const title = document.getElementById('taskTitle').value;
+                const description = document.getElementById('taskDescription').value;
+                const priority = document.getElementById('taskPriority').value;
+                const dueDate = document.getElementById('taskDueDate').value;
+                const tags = document.getElementById('taskTags').value
+                    .split(',')
+                    .map(tag => tag.trim())
+                    .filter(tag => tag);
+
+                const task = {
+                    id: Date.now().toString(),
+                    title,
+                    description,
+                    priority,
+                    status: 'todo',
+                    dueDate: dueDate ? new Date(dueDate) : null,
+                    tags,
+                    createdAt: new Date(),
+                    completedAt: null
+                };
+
+                this.tasks.push(task);
+                this.saveTasks();
+                this.render();
+
+                const msg = document.getElementById('successMessage');
+                msg.classList.add('show');
+                setTimeout(() => msg.classList.remove('show'), 3000);
+
+                document.getElementById('createTaskForm').reset();
+            }
+
+            /**
+             * Loads and populates the task manager with 10 sample tasks.
+             * Creates realistic task scenarios demonstrating various features including:
+             * different priorities (URGENT, HIGH, MEDIUM, LOW), statuses (todo, in_progress, review, done),
+             * due dates (past, present, future), and tags for categorization.
+             * Replaces any existing tasks with the sample data.
+             * 
+             * Sample tasks include:
+             * - Critical bug fix (URGENT, in_progress)
+             * - UI design task (HIGH, review)
+             * - Documentation update (MEDIUM, done)
+             * - Feature implementation (HIGH, todo)
+             * - Database optimization (MEDIUM, in_progress)
+             * - CI/CD setup (LOW, todo)
+             * - Unit testing (MEDIUM, todo, overdue)
+             * - Code review (MEDIUM, todo)
+             * - Dependency updates (LOW, done)
+             * - Dark mode feature (LOW, todo)
+             */
+            loadSampleTasks() {
+                const now = new Date();
+                const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+                const threeWeeksFromNow = new Date(now.getTime() + 21 * 24 * 60 * 60 * 1000);
+                const lastWeek = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+                const samples = [
+                    {
+                        id: '1',
+                        title: 'Fix critical bug in authentication',
+                        description: 'Users are unable to login with OAuth2. Needs immediate attention.',
+                        priority: 'URGENT',
+                        status: 'in_progress',
+                        dueDate: now,
+                        tags: ['bug', 'critical', 'blocker'],
+                        createdAt: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000),
+                        completedAt: null
+                    },
+                    {
+                        id: '2',
+                        title: 'Design new dashboard UI',
+                        description: 'Create wireframes and mockups for the updated dashboard.',
+                        priority: 'HIGH',
+                        status: 'review',
+                        dueDate: tomorrow,
+                        tags: ['design', 'ui'],
+                        createdAt: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000),
+                        completedAt: null
+                    },
+                    {
+                        id: '3',
+                        title: 'Update project documentation',
+                        description: 'Add API documentation and update README files.',
+                        priority: 'MEDIUM',
+                        status: 'done',
+                        dueDate: new Date(),
+                        tags: ['documentation', 'completed'],
+                        createdAt: new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000),
+                        completedAt: now
+                    },
+                    {
+                        id: '4',
+                        title: 'Implement password reset feature',
+                        description: 'Add ability for users to reset passwords via email.',
+                        priority: 'HIGH',
+                        status: 'todo',
+                        dueDate: threeWeeksFromNow,
+                        tags: ['feature', 'security'],
+                        createdAt: new Date(),
+                        completedAt: null
+                    },
+                    {
+                        id: '5',
+                        title: 'Refactor database queries',
+                        description: 'Optimize slow queries identified in profiling.',
+                        priority: 'MEDIUM',
+                        status: 'in_progress',
+                        dueDate: null,
+                        tags: ['performance', 'backend'],
+                        createdAt: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000),
+                        completedAt: null
+                    },
+                    {
+                        id: '6',
+                        title: 'Setup CI/CD pipeline',
+                        description: 'Configure GitHub Actions for automated testing and deployment.',
+                        priority: 'LOW',
+                        status: 'todo',
+                        dueDate: threeWeeksFromNow,
+                        tags: ['devops', 'infrastructure'],
+                        createdAt: new Date(),
+                        completedAt: null
+                    },
+                    {
+                        id: '7',
+                        title: 'Add unit tests for payment module',
+                        description: 'Increase test coverage for payment processing.',
+                        priority: 'MEDIUM',
+                        status: 'todo',
+                        dueDate: lastWeek,
+                        tags: ['testing', 'overdue'],
+                        createdAt: new Date(now.getTime() - 15 * 24 * 60 * 60 * 1000),
+                        completedAt: null
+                    },
+                    {
+                        id: '8',
+                        title: 'Review pull requests',
+                        description: 'Review and approve pending PRs from team members.',
+                        priority: 'MEDIUM',
+                        status: 'todo',
+                        dueDate: tomorrow,
+                        tags: ['code-review'],
+                        createdAt: new Date(),
+                        completedAt: null
+                    },
+                    {
+                        id: '9',
+                        title: 'Upgrade dependencies',
+                        description: 'Update npm packages to latest versions.',
+                        priority: 'LOW',
+                        status: 'done',
+                        dueDate: new Date(),
+                        tags: ['maintenance'],
+                        createdAt: new Date(now.getTime() - 20 * 24 * 60 * 60 * 1000),
+                        completedAt: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000)
+                    },
+                    {
+                        id: '10',
+                        title: 'Implement dark mode theme',
+                        description: 'Add dark mode toggle and update all UI components.',
+                        priority: 'LOW',
+                        status: 'todo',
+                        dueDate: null,
+                        tags: ['feature', 'ui'],
+                        createdAt: new Date(),
+                        completedAt: null
+                    }
+                ];
+
+                this.tasks = samples;
+                this.saveTasks();
+                this.render();
+            }
+
+            /**
+             * Deletes a task by its ID after user confirmation.
+             * Shows a confirmation dialog to prevent accidental deletion.
+             * If confirmed, removes the task from the tasks array, saves changes,
+             * and re-renders the UI to reflect the deletion.
+             * 
+             * @param {string} id - The unique identifier of the task to delete
+             */
+            deleteTask(id) {
+                if (confirm('Are you sure you want to delete this task?')) {
+                    this.tasks = this.tasks.filter(task => task.id !== id);
+                    this.saveTasks();
+                    this.render();
+                }
+            }
+
+            /**
+             * Opens the edit modal and populates it with task data for editing.
+             * Finds the task by ID, fills the edit form with current task values,
+             * and displays the modal dialog. If task is not found, the method returns early.
+             * 
+             * @param {string} id - The unique identifier of the task to edit
+             */
+            openEditModal(id) {
+                const task = this.tasks.find(t => t.id === id);
+                if (!task) return;
+
+                document.getElementById('editTaskTitle').value = task.title;
+                document.getElementById('editTaskDescription').value = task.description;
+                document.getElementById('editTaskStatus').value = task.status;
+                document.getElementById('editTaskPriority').value = task.priority;
+                document.getElementById('editTaskDueDate').value = task.dueDate ? this.formatDateForInput(task.dueDate) : '';
+                document.getElementById('editTaskTags').value = task.tags.join(', ');
+                document.getElementById('editTaskForm').dataset.taskId = id;
+
+                document.getElementById('editModal').classList.add('show');
+            }
+
+            /**
+             * Saves the edited task data from the edit modal form.
+             * Retrieves the task ID from the form dataset, finds the task,
+             * updates all task properties with form values, saves changes,
+             * re-renders the UI, and closes the modal.
+             * If task is not found, the method returns early without changes.
+             */
+            saveEditedTask() {
+                const id = document.getElementById('editTaskForm').dataset.taskId;
+                const task = this.tasks.find(t => t.id === id);
+                if (!task) return;
+
+                task.title = document.getElementById('editTaskTitle').value;
+                task.description = document.getElementById('editTaskDescription').value;
+                task.status = document.getElementById('editTaskStatus').value;
+                task.priority = document.getElementById('editTaskPriority').value;
+                const dueDateValue = document.getElementById('editTaskDueDate').value;
+                task.dueDate = dueDateValue ? new Date(dueDateValue) : null;
+                task.tags = document.getElementById('editTaskTags').value
+                    .split(',')
+                    .map(tag => tag.trim())
+                    .filter(tag => tag);
+
+                this.saveTasks();
+                this.render();
+                closeEditModal();
+            }
+
+            /**
+             * Determines if a task is overdue based on its due date.
+             * A task is considered overdue if it has a due date, is not completed,
+             * and the current date is past the due date.
+             * 
+             * @param {Object} task - The task object to check
+             * @param {Date|null} task.dueDate - The due date of the task
+             * @param {string} task.status - The current status of the task
+             * @returns {boolean} True if the task is overdue, false otherwise
+             */
+            isOverdue(task) {
+                if (!task.dueDate || task.status === 'done') return false;
+                return new Date(task.dueDate) < new Date();
+            }
+
+            /**
+             * Returns tasks filtered by the current filter setting.
+             * Supports filtering by status ('todo', 'in_progress', 'review', 'done'),
+             * overdue tasks, or showing all tasks.
+             * 
+             * @returns {Array<Object>} Array of filtered task objects
+             */
+            getFilteredTasks() {
+                if (this.currentFilter === 'all') {
+                    return this.tasks;
+                } else if (this.currentFilter === 'overdue') {
+                    return this.tasks.filter(task => this.isOverdue(task));
+                } else {
+                    return this.tasks.filter(task => task.status === this.currentFilter);
+                }
+            }
+
+            /**
+             * Sets the active filter and updates the UI accordingly.
+             * Updates the currentFilter property, changes button active states,
+             * and re-renders the task list to show filtered results.
+             * 
+             * @param {string} filter - The filter to apply ('all', 'todo', 'in_progress', 'review', 'done', 'overdue')
+             */
+            setFilter(filter) {
+                this.currentFilter = filter;
+
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.filter === filter) {
+                        btn.classList.add('active');
+                    }
+                });
+
+                this.render();
+            }
+
+            /**
+             * Formats a Date object into a human-readable string.
+             * Returns a localized date string in US format (MM/DD/YYYY).
+             * If no date is provided, returns 'No due date'.
+             * 
+             * @param {Date|string|null} date - The date to format
+             * @returns {string} Formatted date string or 'No due date' if null
+             * 
+             * @example
+             * formatDate(new Date('2024-01-15')) // returns "1/15/2024"
+             * formatDate(null) // returns "No due date"
+             */
+            formatDate(date) {
+                if (!date) return 'No due date';
+                const d = new Date(date);
+                return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            }
+
+            /**
+             * Formats a Date object for HTML date input fields.
+             * Converts the date to YYYY-MM-DD format required by HTML5 date inputs.
+             * If no date is provided, returns an empty string.
+             * 
+             * @param {Date|string|null} date - The date to format for input
+             * @returns {string} Date string in YYYY-MM-DD format or empty string if null
+             * 
+             * @example
+             * formatDateForInput(new Date('2024-01-15')) // returns "2024-01-15"
+             * formatDateForInput(null) // returns ""
+             */
+            formatDateForInput(date) {
+                if (!date) return '';
+                const d = new Date(date);
+                return d.toISOString().split('T')[0];
+            }
+
+            /**
+             * Converts a task status code to a human-readable label.
+             * Maps internal status codes to user-friendly display names.
+             * Returns the original status if no mapping is found.
+             * 
+             * @param {string} status - The status code to convert
+             * @returns {string} Human-readable status label
+             * 
+             * @example
+             * getStatusLabel('in_progress') // returns "In Progress"
+             * getStatusLabel('todo') // returns "To Do"
+             * getStatusLabel('unknown') // returns "unknown"
+             */
+            getStatusLabel(status) {
+                const labels = {
+                    'todo': 'To Do',
+                    'in_progress': 'In Progress',
+                    'review': 'Review',
+                    'done': 'Done'
+                };
+                return labels[status] || status;
+            }
+
+            /**
+             * Updates the dashboard statistics display.
+             * Calculates and displays counts for total tasks, completed tasks,
+             * tasks in progress, and overdue tasks. Updates the DOM elements
+             * with current statistics based on the tasks array.
+             */
+            updateStatistics() {
+                const total = this.tasks.length;
+                const completed = this.tasks.filter(t => t.status === 'done').length;
+                const inProgress = this.tasks.filter(t => t.status === 'in_progress').length;
+                const overdue = this.tasks.filter(t => this.isOverdue(t)).length;
+
+                document.getElementById('totalTasks').textContent = total;
+                document.getElementById('completedTasks').textContent = completed;
+                document.getElementById('inProgressTasks').textContent = inProgress;
+                document.getElementById('overdueTasks').textContent = overdue;
+            }
+
+            /**
+             * Renders the task list and updates statistics.
+             * Gets filtered tasks based on current filter, renders each task as HTML,
+             * updates the task container, and refreshes the statistics dashboard.
+             * Shows an empty state message when no tasks match the current filter.
+             */
+            render() {
+                const filteredTasks = this.getFilteredTasks();
+                const container = document.getElementById('taskContainer');
+
+                if (filteredTasks.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><p>No tasks to display</p></div>';
+                } else {
+                    container.innerHTML = filteredTasks.map(task => this.renderTask(task)).join('');
+                }
+
+                this.updateStatistics();
+            }
+
+            /**
+             * Renders a single task as HTML markup.
+             * Creates the complete HTML structure for a task item including
+             * title, badges (status, priority, overdue indicator), description,
+             * metadata (dates), tags, and action buttons.
+             * Applies priority-based CSS classes for visual styling.
+             * 
+             * @param {Object} task - The task object to render
+             * @param {string} task.id - Unique task identifier
+             * @param {string} task.title - Task title
+             * @param {string} task.description - Task description (optional)
+             * @param {string} task.priority - Task priority (LOW, MEDIUM, HIGH, URGENT)
+             * @param {string} task.status - Task status (todo, in_progress, review, done)
+             * @param {Date|null} task.dueDate - Task due date
+             * @param {string[]} task.tags - Array of task tags
+             * @param {Date} task.createdAt - Task creation date
+             * @param {Date|null} task.completedAt - Task completion date
+             * @returns {string} HTML markup for the task item
+             */
+            renderTask(task) {
+                const isOverdue = this.isOverdue(task);
+                const priorityClass = `priority-${task.priority.toLowerCase()}`;
+
+                return `
+                    <div class="task-item ${priorityClass}">
+                        <div class="task-header">
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-badges">
+                                <span class="badge badge-status ${task.status === 'done' ? 'done' : task.status === 'review' ? 'review' : task.status === 'in_progress' ? 'in-progress' : ''}">${this.getStatusLabel(task.status)}</span>
+                                <span class="badge badge-priority">${task.priority}</span>
+                                ${isOverdue ? '<span class="badge badge-priority overdue" style="border: 2px solid #d63031;">🔴 OVERDUE</span>' : ''}
+                            </div>
+                        </div>
+                        ${task.description ? `<div class="task-description">${task.description}</div>` : ''}
+                        <div class="task-meta">
+                            ${task.dueDate ? `<span>📅 Due: ${this.formatDate(task.dueDate)}</span>` : ''}
+                            <span>📝 Created: ${this.formatDate(task.createdAt)}</span>
+                            ${task.status === 'done' && task.completedAt ? `<span>✅ Completed: ${this.formatDate(task.completedAt)}</span>` : ''}
+                        </div>
+                        ${task.tags.length > 0 ? `<div style="margin-bottom: 10px;">${task.tags.map(tag => `<span class="badge badge-tag">#${tag}</span>`).join('')}</div>` : ''}
+                        <div class="task-actions">
+                            <button class="btn-primary btn-small" onclick="taskManager.openEditModal('${task.id}')">Edit</button>
+                            <button class="btn-danger btn-small" onclick="taskManager.deleteTask('${task.id}')">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            /**
+             * Saves the current tasks array to browser localStorage.
+             * Serializes the tasks array to JSON and stores it under the key 'tasks'.
+             * This ensures task data persists across browser sessions.
+             * 
+             * @throws {Error} If localStorage is not available or quota is exceeded
+             */
+            saveTasks() {
+                localStorage.setItem('tasks', JSON.stringify(this.tasks));
+            }
+
+            /**
+             * Loads tasks from browser localStorage.
+             * Retrieves the stored tasks JSON string, parses it back to an array,
+             * and returns it. If no stored data exists, returns an empty array.
+             * 
+             * @returns {Array<Object>} Array of task objects from localStorage, or empty array if none exist
+             * @throws {SyntaxError} If stored JSON is malformed
+             */
+            loadTasks() {
+                const stored = localStorage.getItem('tasks');
+                return stored ? JSON.parse(stored) : [];
+            }
+        }
+
+        /**
+         * Closes the edit task modal dialog.
+         * Removes the 'show' class from the modal element, hiding it from view.
+         * This function is called when the user clicks the close button or outside the modal.
+         */
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('show');
+        }
+
+        /**
+         * Event listener for clicks outside the edit modal.
+         * Closes the edit modal when the user clicks on the modal backdrop.
+         * This provides an intuitive way to dismiss the modal without using the close button.
+         * 
+         * @param {MouseEvent} e - The click event object
+         */
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('editModal');
+            if (e.target === modal) {
+                modal.classList.remove('show');
+            }
+        });
+
+        // Initialize the TaskManager application instance
+        const taskManager = new TaskManager();
+
+        /**
+         * Window load event listener.
+         * Provides a helpful console tip when no tasks exist,
+         * suggesting users load sample tasks to see the application in action.
+         * 
+         * @param {Event} event - The load event (not used in this handler)
+         */
+        window.addEventListener('load', () => {
+            if (taskManager.tasks.length === 0) {
+                console.log('💡 Tip: Click "Load Sample Tasks" to see the Task Manager in action!');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Priority Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        pre { background: #f4f4f4; padding: 10px; border: 1px solid #ddd; overflow-x: auto; max-height: 300px; overflow-y: auto; }
+        .form-group { margin-bottom: 10px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, textarea, button { padding: 8px; margin: 5px 0; }
+        button { background: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background: #45a049; }
+        .results { margin-top: 20px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #f2f2f2; }
+        .high { background: #ffebee; }
+        .urgent { background: #ffcdd2; }
+    </style>
+</head>
+<body>
+    <h1>Task Priority Showcase</h1>
+    <p>This HTML demonstrates the task priority calculation functionality from the Python code.</p>
+
+    <h2>Python Code</h2>
+    <pre id="code"></pre>
+
+    <h2>Demo</h2>
+    <div class="form-group">
+        <label for="tasks">Tasks (JSON format):</label>
+        <textarea id="tasks" rows="10">[{"id":1,"title":"Fix bug","priority":"HIGH","due_date":"2023-12-01","status":"PENDING","tags":["bug"],"updated_at":"2023-11-20"},{"id":2,"title":"Write docs","priority":"MEDIUM","due_date":"2023-12-15","status":"DONE","tags":[],"updated_at":"2023-11-18"},{"id":3,"title":"Urgent fix","priority":"URGENT","due_date":"2023-11-25","status":"PENDING","tags":["urgent"],"updated_at":"2023-11-22"}]</textarea>
+    </div>
+    <div class="form-group">
+        <label for="limit">Top N Tasks:</label>
+        <input type="number" id="limit" value="5">
+    </div>
+    <button onclick="calculatePriorities()">Calculate Priorities</button>
+
+    <div class="results" id="results"></div>
+
+    <script>
+        fetch('task_priority.py')
+        .then(response => response.text())
+        .then(text => document.getElementById('code').textContent = text);
+
+        function calculateTaskScore(task) {
+            const priorityWeights = { LOW: 1, MEDIUM: 2, HIGH: 4, URGENT: 6 };
+            let score = (priorityWeights[task.priority] || 0) * 10;
+
+            if (task.due_date) {
+                const dueDate = new Date(task.due_date);
+                const now = new Date();
+                const daysUntilDue = Math.ceil((dueDate - now) / (1000 * 60 * 60 * 24));
+                if (daysUntilDue < 0) score += 35;
+                else if (daysUntilDue === 0) score += 20;
+                else if (daysUntilDue <= 2) score += 15;
+                else if (daysUntilDue <= 7) score += 10;
+            }
+
+            if (task.status === 'DONE') score -= 50;
+            else if (task.status === 'REVIEW') score -= 15;
+
+            if (task.tags && task.tags.some(tag => ['blocker', 'critical', 'urgent'].includes(tag))) score += 8;
+
+            if (task.updated_at) {
+                const updatedAt = new Date(task.updated_at);
+                const daysSinceUpdate = Math.floor((new Date() - updatedAt) / (1000 * 60 * 60 * 24));
+                if (daysSinceUpdate < 1) score += 5;
+            }
+
+            return score;
+        }
+
+        function sortTasksByImportance(tasks) {
+            const taskScores = tasks.map(task => [calculateTaskScore(task), task]);
+            taskScores.sort((a, b) => b[0] - a[0]);
+            return taskScores.map(([score, task]) => ({ ...task, score }));
+        }
+
+        function getTopPriorityTasks(tasks, limit) {
+            const sorted = sortTasksByImportance(tasks);
+            return sorted.slice(0, limit);
+        }
+
+        function calculatePriorities() {
+            const tasksText = document.getElementById('tasks').value;
+            const limit = parseInt(document.getElementById('limit').value);
+
+            let tasks;
+            try {
+                tasks = JSON.parse(tasksText);
+            } catch (e) {
+                alert('Invalid JSON for tasks');
+                return;
+            }
+
+            const topTasks = getTopPriorityTasks(tasks, limit);
+
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<h3>Top Priority Tasks</h3>';
+            let table = '<table><tr><th>Title</th><th>Priority</th><th>Due Date</th><th>Status</th><th>Score</th><th>Tags</th></tr>';
+            topTasks.forEach(task => {
+                const rowClass = task.priority === 'URGENT' ? 'urgent' : task.priority === 'HIGH' ? 'high' : '';
+                table += `<tr class="${rowClass}"><td>${task.title}</td><td>${task.priority}</td><td>${task.due_date || 'N/A'}</td><td>${task.status}</td><td>${task.score}</td><td>${task.tags ? task.tags.join(', ') : ''}</td></tr>`;
+            });
+            table += '</table>';
+            resultsDiv.innerHTML += table;
+        }
+    </script>
+</body>
+</html>
